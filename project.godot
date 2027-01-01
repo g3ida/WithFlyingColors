@@ -16,7 +16,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="WithFlyingColors"
 run/main_scene="res://src/Main.tscn"
-config/features=PackedStringArray("4.7", "C#")
+config/features=PackedStringArray("4.8", "C#")
 boot_splash/show_image=false
 config/icon="res://icon.png"
 

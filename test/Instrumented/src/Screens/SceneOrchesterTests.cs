@@ -197,12 +197,16 @@ public class SceneOrchesterTests(Node testScene) : TestClass(testScene) {
 
     var door = _doorFor(orchestrator!, LevelId.FourColors);
     door.ShouldNotBeNull();
-    _archGemOf(door!, ColorUtils.BLUE)?.IsCollected
+    var blueGemBefore = _archGemOf(door!, ColorUtils.BLUE);
+    blueGemBefore.ShouldNotBeNull();
+    blueGemBefore!.IsCollected
       .ShouldBe(false, "the door started out claiming a gem that was never collected");
 
     _provider.Save.RecordLevelCleared(TestScene.GetTree(), LevelId.FourColors, LevelId.Hub, [ColorUtils.BLUE]);
 
-    _archGemOf(door!, ColorUtils.BLUE)?.IsCollected
+    var blueGemAfter = _archGemOf(door!, ColorUtils.BLUE);
+    blueGemAfter.ShouldNotBeNull();
+    blueGemAfter!.IsCollected
       .ShouldBe(true, "the gem was banked but its door never lit up");
   }
 
