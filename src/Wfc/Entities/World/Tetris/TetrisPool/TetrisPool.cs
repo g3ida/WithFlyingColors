@@ -512,8 +512,7 @@ public partial class TetrisPool : Node2D, IPersistent {
     _slidingFloorSliderNode.StopSlider(false);
     _isVirgin = false;
 
-    MusicTrackManager.LoadTrack("tetris");
-    MusicTrackManager.PlayTrack("tetris");
+    MusicTrackManager.Play("tetris");
 
     _triggerEnterAreaNode.QueueFree();
   }

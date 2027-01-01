@@ -15,7 +15,7 @@ IntroWalkTime = 0.0
 
 [node name="Camera2D" parent="." index="1"]
 limit_left = -1200
-limit_right = 5950
+limit_right = 6850
 limit_bottom = 1080
 
 [node name="GemContainerHUD" parent="HUD" index="0"]
@@ -45,13 +45,17 @@ TargetLevel = 5
 position = Vector2(4400, 607)
 TargetLevel = 6
 
-[node name="BrickBreakerDoor" parent="Doors" index="5" instance=ExtResource("2")]
+[node name="CardsDoor" parent="Doors" index="5" instance=ExtResource("2")]
 position = Vector2(5300, 607)
+TargetLevel = 8
+
+[node name="BrickBreakerDoor" parent="Doors" index="6" instance=ExtResource("2")]
+position = Vector2(6200, 607)
 TargetLevel = 7
 
 [node name="Floor" parent="." index="5" instance=ExtResource("3")]
-position = Vector2(2375, 1000)
-scale = Vector2(89.375, 3)
+position = Vector2(2825, 1000)
+scale = Vector2(100.625, 3)
 Group = ""
 geared = false
 
@@ -62,7 +66,7 @@ position = Vector2(-1240, 0)
 shape = SubResource("1")
 
 [node name="RightWall" type="CollisionShape2D" parent="Walls" index="1"]
-position = Vector2(5990, 0)
+position = Vector2(6890, 0)
 shape = SubResource("1")
 
 [node name="ArrivalMark" type="Marker2D" parent="." index="7"]

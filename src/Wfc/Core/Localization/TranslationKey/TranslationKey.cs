@@ -121,6 +121,7 @@ public enum TranslationKey {
   game_settings_display_resolutionKeep = 115,
   game_settings_display_resolutionRevert = 116,
   game_settings_display_resizable = 117,
+  game_level_title_cards = 118,
 }
 
 public static partial class TranslationKeyExtensions {

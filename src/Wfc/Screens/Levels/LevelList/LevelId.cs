@@ -28,6 +28,8 @@ public enum LevelId {
   Bricks,
   [LevelPath("BrickBreakerLevel")]
   BrickBreaker,
+  [LevelPath("CardsLevel")]
+  Cards,
 }
 
 
