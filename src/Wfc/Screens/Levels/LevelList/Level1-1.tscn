@@ -379,6 +379,7 @@ FollowPath = NodePath("")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CameraLocalizers/Localizer-4/Area2D" index="0" unique_id=547137377]
 position = Vector2(601.5, -436.5)
 shape = SubResource("RectangleShape2D_qk8mz")
+debug_color = Color(0, 0.6, 0.69803923, 0.08627451)
 
 [node name="Localizer-5" parent="CameraLocalizers" index="4" unique_id=1638958014 instance=ExtResource("10_4uxlv")]
 position = Vector2(11447, -390)

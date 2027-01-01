@@ -1,19 +1,16 @@
 namespace Wfc.Core.Audio;
 
-using Chickensoft.Sync.Primitives;
-using System;
 using System.Collections.Generic;
 using Godot;
-using Wfc.Core.Event;
 using Wfc.Core.Logger;
-using Wfc.Core.Persistence;
-using Wfc.Core.Serialization;
 using Wfc.Utils.Attributes;
 
+// The mixer, and only the mixer. What it owns is process-wide - the effects hung on the music
+// bus, and one stream player per track it has loaded - which is what it outlives scene changes
+// for. What a respawn should return to is not process-wide, and lives with the level that knows
+// it: see LevelMusicDirector.
 [ScenePath]
-public partial class MusicTrackManager : Node2D, IMusicTrackManager, IPersistent {
-  private AutoChannel.Binding? _checkpointBinding;
-
+public partial class MusicTrackManager : Node2D, IMusicTrackManager {
   public partial class Track {
     public string Name { get; }
     public AudioStreamPlayer Stream { get; }
@@ -38,7 +35,7 @@ public partial class MusicTrackManager : Node2D, IMusicTrackManager, IPersistent
   private Dictionary<string, Track> _musicPool = new Dictionary<string, Track>();
   private Track? _currentTrack;
   private Track? _nextTrack;
-  private float _pitchScale = 1.0f;
+  private float _pitchScale = IMusicTrackManager.DEFAULT_PITCH_SCALE;
 
   private const float FADE_DURATION = 1.0f;
   private const float FADE_VOLUME = -40.0f;
@@ -54,10 +51,11 @@ public partial class MusicTrackManager : Node2D, IMusicTrackManager, IPersistent
 
   private State _currentState = State.STOPPED;
 
-  private sealed record SaveData(string? Track = null, float Scale = 1.0f);
-  private SaveData _saveData = new SaveData();
+  // The track a caller would have to ask for to hear what is playing now, which during a swap
+  // is the one being faded in rather than the one on its way out.
+  public string? CurrentTrack => (_nextTrack ?? _currentTrack)?.Name;
 
-
+  public float PitchScale => _pitchScale;
 
   public override void _Ready() {
     ProcessMode = ProcessModeEnum.Always;
@@ -68,7 +66,7 @@ public partial class MusicTrackManager : Node2D, IMusicTrackManager, IPersistent
 
   private static void AddPitchScaleEffect() {
     var shift = new AudioEffectPitchShift {
-      PitchScale = 1.0f
+      PitchScale = IMusicTrackManager.DEFAULT_PITCH_SCALE
     };
     AudioServer.AddBusEffect(BusIndex, shift, EFF_INDEX);
   }
@@ -84,14 +82,20 @@ public partial class MusicTrackManager : Node2D, IMusicTrackManager, IPersistent
     AudioServer.SetBusEffectEnabled(BusIndex, NOTCH_EFF_INDEX, isOn);
   }
 
-  public void SetPitchScale(float _pitch_scale) {
-    if (_currentTrack == null)
-      return;
+  // Held rather than written straight through to the stream, because the stream that will carry
+  // it may not be playing yet: a caller that sets the pitch during a swap is talking about the
+  // track it just asked for, not the one still fading out.
+  public void SetPitchScale(float pitchScale) {
+    _pitchScale = pitchScale;
+    ApplyPitchScale();
+  }
 
+  private void ApplyPitchScale() {
     var shift = (AudioEffectPitchShift)AudioServer.GetBusEffect(BusIndex, EFF_INDEX);
-    shift.PitchScale = 1.0f / _pitch_scale;
-    _currentTrack.Stream.PitchScale = _pitch_scale;
-    this._pitchScale = _pitch_scale;
+    shift.PitchScale = 1.0f / _pitchScale;
+    if (_currentTrack != null) {
+      _currentTrack.Stream.PitchScale = _pitchScale;
+    }
   }
 
   public void LoadTrack(string name) {
@@ -135,12 +139,15 @@ public partial class MusicTrackManager : Node2D, IMusicTrackManager, IPersistent
     _musicPool.Remove(name);
   }
 
-  public void PlayTrack(string name) {
-    if (!_musicPool.TryGetValue(name, out var value)) {
-      Log.Error($"Invalid track name to play: {name}");
+  // Loading is the player's own business: a caller that had to remember to load first got
+  // silence and a log line for forgetting, and there was nothing else it could have wanted.
+  public void Play(string name) {
+    if (!_musicPool.ContainsKey(name)) {
+      LoadTrack(name);
+    }
+    if (!_musicPool.TryGetValue(name, out var track)) {
       return;
     }
-    var track = value;
     if (_currentState == State.STOPPED) {
       _currentTrack = track;
       FadeIn();
@@ -159,6 +166,10 @@ public partial class MusicTrackManager : Node2D, IMusicTrackManager, IPersistent
   }
 
   public void Stop() {
+    // The tween goes with the track it was fading. Left running it keeps writing volume onto a
+    // stream nothing is listening to, and lands on a state machine that has moved on.
+    _fadeTweener?.Kill();
+    _fadeTweener = null;
     if (_currentTrack != null) {
       _currentTrack.Stream.Stop();
       _currentTrack = null;
@@ -195,7 +206,7 @@ public partial class MusicTrackManager : Node2D, IMusicTrackManager, IPersistent
       _currentState = State.FADE_IN;
       _currentTrack.Stream.Play();
       _currentTrack.Stream.VolumeDb = FADE_VOLUME;
-      SetPitchScale(1.0f);
+      ApplyPitchScale();
       _fadeTweener?.TweenProperty(_currentTrack.Stream, "volume_db", _currentTrack.Volume, FADE_DURATION).From(FADE_VOLUME);
     }
     else {
@@ -211,6 +222,7 @@ public partial class MusicTrackManager : Node2D, IMusicTrackManager, IPersistent
       _currentTrack?.Stream.Stop();
       if (_nextTrack != null) {
         _currentTrack = _nextTrack;
+        _nextTrack = null;
         FadeIn();
       }
       else {
@@ -218,51 +230,5 @@ public partial class MusicTrackManager : Node2D, IMusicTrackManager, IPersistent
         _currentTrack = null;
       }
     }
-  }
-
-  private void OnCheckpointHit(Vector2 _position, string _colorGroup) {
-    if (_currentState == State.FADE_OUT) {
-      if (_nextTrack != null) {
-        _saveData = new SaveData(_nextTrack.Name, _pitchScale);
-      }
-    }
-    else if (_currentState != State.STOPPED) {
-      _saveData = new SaveData(_currentTrack?.Name, _pitchScale);
-    }
-    else {
-      _saveData = new SaveData(_saveData.Track, _pitchScale);
-    }
-  }
-
-  public void Reset() {
-    var track = _saveData.Track;
-    if (track != null) {
-      if (_currentTrack != null && track == _currentTrack.Name) {
-        return;
-      }
-      LoadTrack(track);
-      PlayTrack(track);
-    }
-    SetPitchScale(_saveData.Scale);
-  }
-
-  public override void _EnterTree() {
-    // AddToGroup("persist");
-    _checkpointBinding ??= GameEvents.Instance.Channel.Bind()
-      .On((in IGameEvents.CheckpointReached m) => OnCheckpointHit(m.Position, m.ColorGroup))
-      .On((in IGameEvents.CheckpointLoaded _) => Reset());
-  }
-
-  public override void _ExitTree() {
-    _checkpointBinding?.Dispose();
-    _checkpointBinding = null;
-  }
-
-  public string GetSaveId() => this.GetPath();
-  public string Save(ISerializer serializer) => serializer.Serialize(_saveData);
-  public void Load(ISerializer serializer, string data) {
-    var deserializedData = serializer.Deserialize<SaveData>(data);
-    this._saveData = deserializedData ?? new SaveData();
-    Reset();
   }
 }

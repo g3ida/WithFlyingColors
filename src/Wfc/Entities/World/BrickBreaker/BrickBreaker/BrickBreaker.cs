@@ -232,8 +232,7 @@ public partial class BrickBreaker : Node2D, IPersistent {
       _currentState = BrickBreakerState.INIT_PLAYING;
       CallDeferred(nameof(Play));
       _slidingFloorSliderNode.StopSlider(false);
-      MusicTrackManager.LoadTrack("brickBreaker");
-      MusicTrackManager.PlayTrack("brickBreaker");
+      MusicTrackManager.Play("brickBreaker");
     }
 
     if (_currentState == BrickBreakerState.WIN) {

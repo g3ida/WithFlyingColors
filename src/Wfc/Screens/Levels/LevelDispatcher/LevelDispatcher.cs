@@ -32,6 +32,7 @@ public static class LevelDispatcher {
           new() { Id = LevelId.Tetris, TranslationKey = TranslationKey.game_level_title_tetris },
           new() { Id = LevelId.Paint, TranslationKey = TranslationKey.game_level_title_paint },
           new() { Id = LevelId.Bricks, TranslationKey = TranslationKey.game_level_title_bricks },
+          new() { Id = LevelId.Cards, TranslationKey = TranslationKey.game_level_title_cards },
           new() { Id = LevelId.BrickBreaker, TranslationKey = TranslationKey.game_level_title_brickBreaker }
   ];
 

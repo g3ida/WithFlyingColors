@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dmrllj22gpdev" path="res://src/Wfc/Screens/Levels/GameLevel/GameLevel.tscn" id="1"]
+[ext_resource type="PackedScene" uid="uid://dtsxye64qss8g" path="res://src/Wfc/Entities/World/Fallzone/Fallzone.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://dlpwg47je31y" path="res://src/Wfc/Entities/World/Platforms/FlatPlatform/FlatPlatform.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://src/Wfc/Entities/World/Cards/CardRow/CardRow.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://bmm6ljhdxphee" path="res://src/Wfc/Entities/World/Gems/Gem/Gem.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://cyq2n8rwlxk3d" path="res://src/Wfc/Entities/World/Exit/LevelExit/LevelExit.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://src/Wfc/Entities/World/Backgrounds/CityBackground/CityBackground.tscn" id="7"]
+[ext_resource type="PackedScene" uid="uid://cnidiafvkgcur" path="res://src/Wfc/Entities/World/Checkpoints/CheckpointArea/CheckpointArea.tscn" id="8"]
+
+[node name="LevelHandler" instance=ExtResource("1")]
+Track = "cards"
+
+[node name="Camera2D" parent="." index="1"]
+limit_left = -900
+limit_top = -900
+limit_right = 8800
+limit_bottom = 700
+
+[node name="FallZone" parent="." index="3" instance=ExtResource("2")]
+position = Vector2(3850, 1122)
+scale = Vector2(237.5, 4.788)
+
+[node name="StartGround" type="StaticBody2D" parent="." index="4"]
+
+[node name="Visual" type="Polygon2D" parent="StartGround" index="0"]
+color = Color(0.235, 0.243, 0.29, 1)
+polygon = PackedVector2Array(-900, -700, -500, -700, -500, 414, 1000, 414, 1000, 1200, -900, 1200)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="StartGround" index="1"]
+polygon = PackedVector2Array(-900, -700, -500, -700, -500, 414, 1000, 414, 1000, 1200, -900, 1200)
+
+[node name="ColorArea" type="Area2D" parent="StartGround" index="2" groups=["blue", "pink", "purple", "yellow"]]
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="StartGround/ColorArea" index="0"]
+polygon = PackedVector2Array(-900, -700, -500, -700, -500, 414, 1000, 414, 1000, 1200, -900, 1200)
+
+[node name="EndGround" type="StaticBody2D" parent="." index="5"]
+
+[node name="Visual" type="Polygon2D" parent="EndGround" index="0"]
+color = Color(0.235, 0.243, 0.29, 1)
+polygon = PackedVector2Array(8008, -66, 8600, -66, 8600, -900, 8800, -900, 8800, 1200, 8008, 1200)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="EndGround" index="1"]
+polygon = PackedVector2Array(8008, -66, 8600, -66, 8600, -900, 8800, -900, 8800, 1200, 8008, 1200)
+
+[node name="ColorArea" type="Area2D" parent="EndGround" index="2" groups=["blue", "pink", "purple", "yellow"]]
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="EndGround/ColorArea" index="0"]
+polygon = PackedVector2Array(8008, -66, 8600, -66, 8600, -900, 8800, -900, 8800, 1200, 8008, 1200)
+
+[node name="Platforms" type="Node2D" parent="." index="6"]
+
+[node name="DealerIsland" parent="Platforms" index="0" instance=ExtResource("3")]
+position = Vector2(2904, 542)
+Size = Vector2(288, 256)
+SnapToGrid = false
+Group = "white"
+
+[node name="HighIsland" parent="Platforms" index="1" instance=ExtResource("3")]
+position = Vector2(5272, 62)
+Size = Vector2(288, 256)
+SnapToGrid = false
+Group = "white"
+
+[node name="Rows" type="Node2D" parent="." index="7"]
+
+[node name="OpeningHand" parent="Rows" index="0" instance=ExtResource("4")]
+position = Vector2(1240, 526)
+
+[node name="ClimbingHand" parent="Rows" index="1" instance=ExtResource("4")]
+position = Vector2(3288, 526)
+CardCount = 6
+Rise = 96.0
+
+[node name="FastHand" parent="Rows" index="2" instance=ExtResource("4")]
+position = Vector2(5656, 46)
+CardCount = 7
+Spacing = 352.0
+FlipInterval = 2.2
+PhaseOffset = 1.1
+BlinkLead = 0.65
+
+[node name="Gems" type="Node2D" parent="." index="8"]
+
+[node name="BlueGem" parent="Gems" index="0" instance=ExtResource("5")]
+position = Vector2(1400, 224)
+
+[node name="PurpleGem" parent="Gems" index="1" instance=ExtResource("5")]
+position = Vector2(2680, 224)
+GroupName = "purple"
+
+[node name="PinkGem" parent="Gems" index="2" instance=ExtResource("5")]
+position = Vector2(3768, 32)
+GroupName = "pink"
+
+[node name="YellowGem" parent="Gems" index="3" instance=ExtResource("5")]
+position = Vector2(5832, -256)
+GroupName = "yellow"
+
+[node name="LevelExit" parent="." index="9" instance=ExtResource("6")]
+position = Vector2(8300, -209)
+
+[node name="Background" parent="." index="10" instance=ExtResource("7")]
+
+[node name="DealerCheckpoint" parent="." index="11" instance=ExtResource("8")]
+position = Vector2(2904, 272)
+
+[node name="HighCheckpoint" parent="." index="12" instance=ExtResource("8")]
+position = Vector2(5272, -208)
+ColorGroup = "yellow"
+
+[node name="Player" parent="." index="13"]
+position = Vector2(-300, 300)
