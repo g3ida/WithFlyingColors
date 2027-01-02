@@ -49,7 +49,7 @@
     <PackageReference Include="Chickensoft.GodotTestDriver" Version="3.1.93" />
     <!-- Bring your own assertion library for tests! -->
     <!-- We're using Shouldly for this example, but you can use anything. -->
-    <PackageReference Include="Shouldly" Version="5.0.0-preview.3" />
+    <PackageReference Include="Shouldly" Version="5.0.0-preview.4" />
     <!-- LightMock is a mocking library that works without reflection. -->
     <PackageReference Include="LightMock.Generator" Version="1.2.3" />
     <!-- LightMoq is a Chickensoft package which makes it more like Moq. -->
